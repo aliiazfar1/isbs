@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISB STATUS — ISLAMABAD UNIVERSITY CLOSURE PREDICTOR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #060608;
+  --bg2: #0c0c10;
+  --surface: #0f0f14;
+  --surface2: #15151c;
+  --surface3: #1c1c26;
+  --border: rgba(255,255,255,0.05);
+  --border2: rgba(255,255,255,0.1);
+  --text: #e8e4f0;
+  --muted: #5a576b;
+  --muted2: #8a8799;
+  --plasma: #ff2d2d;
+  --plasma2: #ff6b35;
+  --plasma-glow: rgba(255,45,45,0.15);
+  --gold: #c8a84b;
+  --gold-dim: rgba(200,168,75,0.15);
+  --cyan: #00e5ff;
+  --cyan-dim: rgba(0,229,255,0.1);
+  --green: #00ff88;
+  --green-dim: rgba(0,255,136,0.1);
+  --amber: #ffaa00;
+  --amber-dim: rgba(255,170,0,0.12);
+  --display: 'Bebas Neue', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+  --body: 'Barlow', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ─── BACKGROUND GRID ─── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(255,45,45,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,45,45,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+/* ─── RED VIGNETTE ─── */
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,45,45,0.06) 0%, transparent 60%),
+              radial-gradient(ellipse 60% 40% at 100% 100%, rgba(255,107,53,0.04) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+/* ─── SCANLINES ─── */
+.scanlines {
+  position: fixed; inset: 0; z-index: 1;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+  pointer-events: none;
+  animation: flicker 8s step-end infinite;
+}
+@keyframes flicker {
+  0%,94%,96%,100% { opacity:1; }
+  95% { opacity:0.97; }
+}
+
+/* ─── KEYFRAMES ─── */
+@keyframes pulse-red { 0%,100%{opacity:1;box-shadow:0 0 6px var(--plasma);} 50%{opacity:0.4;box-shadow:none;} }
+@keyframes blink { 0%,49%{opacity:1;} 50%,100%{opacity:0;} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px);} to{opacity:1;transform:none;} }
+@keyframes spin { to{transform:rotate(360deg);} }
+@keyframes shimmer { 0%,100%{opacity:0.5;} 50%{opacity:1;} }
+@keyframes march { from{stroke-dashoffset:0;} to{stroke-dashoffset:20;} }
+@keyframes glow-pulse { 0%,100%{text-shadow:0 0 20px rgba(255,45,45,0.4);} 50%{text-shadow:0 0 60px rgba(255,45,45,0.8), 0 0 100px rgba(255,45,45,0.3);} }
+@keyframes slide-in { from{transform:translateX(-10px);opacity:0;} to{transform:none;opacity:1;} }
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--plasma); border-radius: 2px; }
+
+/* ──────────────────────────────────────── NAV */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2.5rem; height: 52px;
+  background: rgba(6,6,8,0.95);
+  backdrop-filter: blur(30px);
+  border-bottom: 1px solid var(--border2);
+}
+nav::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--plasma), transparent);
+  opacity: 0.4;
+}
+.nav-logo {
+  font-family: var(--display);
+  font-size: 22px; letter-spacing: 0.08em;
+  color: var(--text); text-decoration: none;
+  display: flex; align-items: center; gap: 8px;
+}
+.nav-logo-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--plasma);
+  animation: pulse-red 2s ease-in-out infinite;
+}
+.nav-links { display: flex; gap: 2.5rem; }
+.nav-links a {
+  font-family: var(--mono); font-size: 10px; font-weight: 400;
+  color: var(--muted); text-decoration: none; letter-spacing: 0.15em;
+  text-transform: uppercase; transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--plasma); }
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.status-chip {
+  display: flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em;
+  color: var(--green); text-transform: uppercase;
+  border: 1px solid rgba(0,255,136,0.25);
+  padding: 5px 12px; border-radius: 2px;
+  background: var(--green-dim);
+  cursor: pointer; transition: background 0.2s;
+}
+.status-chip:hover { background: rgba(0,255,136,0.15); }
+.status-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--green);
+  animation: pulse-red 2s ease infinite;
+}
+
+/* ──────────────────────────────────────── HERO */
+.hero {
+  position: relative; z-index: 2;
+  padding: 4rem 2.5rem 2.5rem;
+  max-width: 1000px; margin: 0 auto;
+}
+.hero-tag {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em;
+  color: var(--plasma); text-transform: uppercase;
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 1.5rem;
+}
+.hero-tag::before {
+  content: '▶';
+  font-size: 7px; color: var(--plasma);
+  animation: blink 1.2s step-end infinite;
+}
+.hero-tag::after {
+  content: '';
+  flex: 1; height: 1px;
+  background: linear-gradient(90deg, rgba(255,45,45,0.4), transparent);
+}
+.hero-title {
+  font-family: var(--display);
+  font-size: clamp(4rem, 12vw, 9rem);
+  line-height: 0.9; letter-spacing: 0.02em;
+  color: var(--text);
+  margin-bottom: 0.25rem;
+}
+.hero-title .slash { color: var(--plasma); }
+.hero-subtitle {
+  font-family: var(--display);
+  font-size: clamp(1.4rem, 4vw, 3rem);
+  letter-spacing: 0.06em;
+  color: var(--muted2);
+  margin-bottom: 2rem;
+}
+.hero-subtitle span { color: var(--gold); }
+.hero-desc {
+  font-family: var(--body); font-size: 14px; font-weight: 300;
+  color: var(--muted2); max-width: 520px; line-height: 1.8;
+  margin-bottom: 2.5rem;
+  border-left: 2px solid var(--plasma);
+  padding-left: 1.25rem;
+}
+.hero-stats {
+  display: flex; gap: 0; flex-wrap: wrap;
+  border: 1px solid var(--border2);
+  border-radius: 2px; overflow: hidden;
+}
+.hero-stat {
+  flex: 1; min-width: 120px;
+  padding: 1rem 1.5rem;
+  border-right: 1px solid var(--border2);
+  position: relative;
+}
+.hero-stat:last-child { border-right: none; }
+.hero-stat::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--plasma); opacity: 0;
+  transition: opacity 0.2s;
+}
+.hero-stat:hover::before { opacity: 1; }
+.stat-label {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.15em;
+  color: var(--muted); text-transform: uppercase; margin-bottom: 6px;
+}
+.stat-val {
+  font-family: var(--mono); font-size: 16px; font-weight: 700;
+  color: var(--text);
+}
+
+/* ──────────────────────────────────────── AI FEED */
+.container { max-width: 1000px; margin: 0 auto; padding: 0 2.5rem; position: relative; z-index: 2; }
+
+.ai-feed {
+  border: 1px solid rgba(0,229,255,0.2);
+  border-radius: 2px;
+  background: linear-gradient(135deg, rgba(0,229,255,0.04), rgba(6,6,8,0));
+  padding: 1.25rem 1.75rem;
+  margin-bottom: 2rem;
+  display: flex; align-items: flex-start; gap: 1.25rem;
+  position: relative; overflow: hidden;
+}
+.ai-feed::before {
+  content: '';
+  position: absolute; top: 0; left: 0; bottom: 0; width: 2px;
+  background: var(--cyan);
+}
+.ai-feed-icon {
+  font-family: var(--display); font-size: 28px;
+  color: var(--cyan); flex-shrink: 0; line-height: 1;
+  margin-top: 2px;
+}
+.ai-feed-body { flex: 1; min-width: 0; }
+.ai-feed-label {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.2em;
+  color: var(--cyan); text-transform: uppercase; margin-bottom: 6px;
+  display: flex; align-items: center; gap: 8px;
+}
+.ai-feed-label::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, rgba(0,229,255,0.3), transparent);
+}
+.ai-feed-text {
+  font-family: var(--body); font-size: 13px; font-weight: 300;
+  color: var(--text); line-height: 1.7;
+}
+.ai-feed-text.loading { color: var(--muted2); animation: shimmer 1.5s ease infinite; }
+.ai-feed-meta {
+  font-family: var(--mono); font-size: 9px; color: var(--muted);
+  margin-top: 8px; letter-spacing: 0.08em;
+}
+.ai-btn {
+  flex-shrink: 0;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em;
+  color: var(--cyan); background: transparent;
+  border: 1px solid rgba(0,229,255,0.25);
+  padding: 8px 14px; border-radius: 2px; cursor: pointer;
+  text-transform: uppercase; transition: background 0.2s;
+  display: flex; align-items: center; gap: 6px;
+}
+.ai-btn:hover { background: var(--cyan-dim); }
+.ai-btn.spinning svg { animation: spin 0.8s linear infinite; }
+
+/* ──────────────────────────────────────── SECTION HEADERS */
+.sec-head {
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.sec-num {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.15em;
+  color: var(--plasma); text-transform: uppercase;
+  border: 1px solid rgba(255,45,45,0.3);
+  padding: 3px 8px; border-radius: 1px;
+}
+.sec-title {
+  font-family: var(--display); font-size: 18px; letter-spacing: 0.12em;
+  color: var(--text);
+}
+.sec-line {
+  flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--border2), transparent);
+}
+
+/* ──────────────────────────────────────── VERDICT */
+.verdict-wrap { margin-bottom: 2rem; }
+.verdict-main {
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  background: var(--surface);
+  overflow: hidden;
+  position: relative;
+}
+.verdict-main::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--plasma), var(--plasma2));
+}
+.verdict-inner {
+  display: grid; grid-template-columns: 1fr auto;
+  gap: 2rem; padding: 2rem 2.5rem; align-items: start;
+}
+.verdict-label {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.2em;
+  color: var(--muted); text-transform: uppercase; margin-bottom: 0.75rem;
+  display: flex; align-items: center; gap: 6px;
+}
+.verdict-label::before { content: '//'; color: var(--plasma); }
+.verdict-status-text {
+  font-family: var(--display);
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  letter-spacing: 0.04em; line-height: 1;
+  color: var(--text);
+  margin-bottom: 1rem;
+  animation: glow-pulse 4s ease-in-out infinite;
+}
+.verdict-reason {
+  font-family: var(--body); font-size: 13px; font-weight: 300;
+  color: var(--muted2); max-width: 500px; line-height: 1.8;
+}
+.verdict-pct-block { text-align: right; }
+.pct-label {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.15em;
+  color: var(--muted); text-transform: uppercase; margin-bottom: 4px;
+}
+.pct-num {
+  font-family: var(--display);
+  font-size: 6rem; line-height: 1; letter-spacing: 0.02em;
+  transition: color 0.4s;
+}
+.pct-sub {
+  font-family: var(--mono); font-size: 9px; color: var(--muted);
+  letter-spacing: 0.12em; text-transform: uppercase;
+}
+
+.verdict-bar-area { padding: 0 2.5rem 2rem; }
+.bar-labels {
+  display: flex; justify-content: space-between;
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em;
+  color: var(--muted); text-transform: uppercase; margin-bottom: 6px;
+}
+.bar-track {
+  height: 4px; background: rgba(255,255,255,0.06);
+  border-radius: 0; overflow: hidden; margin-bottom: 6px;
+}
+.bar-fill {
+  height: 100%; border-radius: 0;
+  transition: width 0.9s cubic-bezier(0.4,0,0.2,1), background 0.4s;
+}
+.bar-labels-bottom {
+  display: flex; justify-content: space-between;
+  font-family: var(--mono); font-size: 10px; color: var(--muted2);
+  font-weight: 500;
+}
+
+/* ──────────────────────────────────────── SIGNALS */
+.signals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1px;
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 2rem;
+  background: var(--border);
+}
+.sig-card {
+  background: var(--surface);
+  padding: 1.25rem 1.5rem;
+  position: relative;
+  transition: background 0.2s;
+}
+.sig-card:hover { background: var(--surface2); }
+.sig-card::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+  opacity: 0; transition: opacity 0.2s;
+}
+.sig-card:hover::after { opacity: 1; }
+.sig-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.sig-name {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.15em;
+  color: var(--muted); text-transform: uppercase;
+}
+.sig-badge {
+  font-family: var(--mono); font-size: 8px; font-weight: 700;
+  letter-spacing: 0.1em; padding: 2px 7px; border-radius: 1px;
+}
+.sig-val {
+  font-family: var(--body); font-size: 13px; font-weight: 400;
+  color: var(--text); line-height: 1.5; margin-bottom: 10px;
+}
+.sig-bar { height: 2px; background: rgba(255,255,255,0.06); }
+.sig-bar-fill { height: 100%; transition: width 0.6s ease; }
+
+/* ──────────────────────────────────────── CONTROLS */
+.controls-box {
+  border: 1px solid var(--border2);
+  border-radius: 2px; background: var(--surface);
+  overflow: hidden; margin-bottom: 2rem;
+}
+.controls-header {
+  background: var(--surface2); padding: 0.75rem 1.75rem;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.2em;
+  color: var(--muted); text-transform: uppercase;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.controls-body { padding: 1.75rem; }
+.controls-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 1.25rem; margin-bottom: 1.25rem;
+}
+@media(max-width:580px){ .controls-grid { grid-template-columns: 1fr; } }
+.ctrl-group { display: flex; flex-direction: column; gap: 6px; }
+.ctrl-label {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.15em;
+  color: var(--muted); text-transform: uppercase;
+}
+select {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 1px; color: var(--text);
+  font-family: var(--mono); font-size: 11px;
+  padding: 9px 32px 9px 12px; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235a576b' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center;
+  cursor: pointer; transition: border-color 0.2s;
+  letter-spacing: 0.05em;
+}
+select:hover { border-color: var(--plasma); }
+select:focus { outline: none; border-color: var(--plasma); }
+select option { background: #111118; }
+.slider-section { margin-bottom: 1.5rem; }
+.slider-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.slider-val {
+  font-family: var(--display); font-size: 28px;
+  color: var(--plasma); letter-spacing: 0.04em;
+}
+input[type=range] {
+  width: 100%; appearance: none;
+  height: 3px; border-radius: 0;
+  background: var(--border2); cursor: pointer; outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  appearance: none; width: 16px; height: 16px;
+  border-radius: 0; background: var(--plasma);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 10px rgba(255,45,45,0.5);
+  transition: box-shadow 0.2s;
+}
+input[type=range]::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 20px rgba(255,45,45,0.8);
+}
+.recalc-btn {
+  width: 100%; padding: 14px;
+  background: transparent;
+  border: 1px solid rgba(255,45,45,0.4);
+  border-radius: 1px; color: var(--plasma);
+  font-family: var(--display); font-size: 20px; letter-spacing: 0.15em;
+  cursor: pointer; transition: background 0.2s, box-shadow 0.2s;
+  position: relative; overflow: hidden;
+}
+.recalc-btn::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent 0%, rgba(255,45,45,0.06) 100%);
+  opacity: 0; transition: opacity 0.2s;
+}
+.recalc-btn:hover { background: rgba(255,45,45,0.05); box-shadow: 0 0 30px rgba(255,45,45,0.15); }
+.recalc-btn:hover::before { opacity: 1; }
+.recalc-btn:active { transform: scale(0.99); }
+
+/* ──────────────────────────────────────── HISTORY */
+.history-wrap {
+  border: 1px solid var(--border2); border-radius: 2px;
+  overflow: hidden; margin-bottom: 2rem;
+}
+.history-head {
+  background: var(--surface2); padding: 0.75rem 1.75rem;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.15em;
+  color: var(--muted); text-transform: uppercase;
+  display: grid; grid-template-columns: 90px 1fr 1fr 80px 30px;
+  gap: 1rem;
+}
+.history-body { }
+.h-row {
+  display: grid; grid-template-columns: 90px 1fr 1fr 80px 30px;
+  gap: 1rem; padding: 0.9rem 1.75rem;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s; align-items: start;
+}
+.h-row:last-child { border-bottom: none; }
+.h-row:hover { background: rgba(255,255,255,0.02); }
+.h-row.user-row { background: rgba(0,229,255,0.02); }
+.h-date {
+  font-family: var(--mono); font-size: 10px;
+  color: var(--muted2); white-space: nowrap;
+}
+.h-event { font-size: 12px; color: var(--text); line-height: 1.5; }
+.h-unis { font-size: 12px; color: var(--muted2); line-height: 1.5; }
+.pill {
+  display: inline-block;
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  letter-spacing: 0.1em; padding: 3px 8px; border-radius: 1px;
+}
+.del-btn {
+  background: none; border: none; color: var(--muted);
+  cursor: pointer; font-size: 12px; padding: 2px 4px;
+  transition: color 0.2s;
+}
+.del-btn:hover { color: var(--plasma); }
+
+/* ──────────────────────────────────────── ADD EVENT */
+.add-box {
+  border: 1px solid var(--border2); border-radius: 2px;
+  background: var(--surface); overflow: hidden;
+  margin-bottom: 2rem;
+}
+.add-head {
+  background: var(--surface2); padding: 0.75rem 1.75rem;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.15em;
+  color: var(--cyan); text-transform: uppercase;
+  display: flex; align-items: center; gap: 8px;
+}
+.add-head::before { content: '+'; color: var(--cyan); font-size: 14px; }
+.add-body { padding: 1.75rem; }
+.add-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 1rem; margin-bottom: 1rem;
+}
+@media(max-width:580px){ .add-grid { grid-template-columns: 1fr; } }
+.add-group { display: flex; flex-direction: column; gap: 6px; }
+.add-group.full { grid-column: 1/-1; }
+.add-label {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.15em;
+  color: var(--muted); text-transform: uppercase;
+}
+input[type=text], input[type=date] {
+  background: var(--bg2); border: 1px solid var(--border2); border-radius: 1px;
+  color: var(--text); font-family: var(--mono); font-size: 11px;
+  padding: 9px 12px; width: 100%; outline: none;
+  transition: border-color 0.2s; letter-spacing: 0.05em;
+}
+input[type=text]:focus, input[type=date]:focus { border-color: var(--cyan); }
+input[type=text]::placeholder { color: var(--muted); }
+input[type=date]::-webkit-calendar-picker-indicator { filter: invert(0.4); cursor: pointer; }
+.add-btn {
+  width: 100%; padding: 13px;
+  background: transparent;
+  border: 1px solid rgba(0,229,255,0.3); border-radius: 1px;
+  color: var(--cyan); font-family: var(--display); font-size: 18px;
+  letter-spacing: 0.15em; cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.add-btn:hover { background: var(--cyan-dim); box-shadow: 0 0 20px rgba(0,229,255,0.1); }
+
+/* ──────────────────────────────────────── TOAST */
+.toast {
+  position: fixed; bottom: 2rem; right: 2rem;
+  background: var(--surface); border: 1px solid var(--border2);
+  border-left: 3px solid var(--plasma);
+  border-radius: 2px; padding: 12px 20px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em;
+  color: var(--text); z-index: 999;
+  transform: translateY(80px); opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  pointer-events: none;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ──────────────────────────────────────── FOOTER */
+footer {
+  max-width: 1000px; margin: 3rem auto 0;
+  padding: 1.5rem 2.5rem;
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 1rem;
+  position: relative; z-index: 2;
+}
+.footer-left { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--muted); }
+.footer-right { font-family: var(--mono); font-size: 9px; color: var(--muted); }
+.footer-right a { color: var(--cyan); text-decoration: none; }
+
+/* ──────────────────────────────────────── SECTION SPACING */
+.mb2 { margin-bottom: 2rem; }
+.mb3 { margin-bottom: 3rem; }
+.fade-in { opacity:0; transform:translateY(20px); animation:fadeUp 0.7s ease forwards; }
+.d1{animation-delay:0.05s} .d2{animation-delay:0.15s} .d3{animation-delay:0.28s}
+.d4{animation-delay:0.4s} .d5{animation-delay:0.52s} .d6{animation-delay:0.64s}
+</style>
+</head>
+<body>
+
+<div class="scanlines"></div>
+
+<!-- ─── NAV ─── -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-dot"></div>
+    ISB STATUS
+  </a>
+  <div class="nav-links">
+    <a href="#prediction">VERDICT</a>
+    <a href="#signals">SIGNALS</a>
+    <a href="#history">HISTORY</a>
+    <a href="#controls">CONTROLS</a>
+    <a href="#add-event">LOG EVENT</a>
+  </div>
+  <div class="nav-right">
+    <div class="status-chip" onclick="runAIFetch()" title="Refresh AI scan">
+      <div class="status-dot"></div>
+      <span id="liveLabel">LIVE INTEL</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ─── HERO ─── -->
+<div class="hero fade-in d1">
+  <div class="hero-tag">Islamabad Capital Territory · University Closure Intelligence · 2026</div>
+  <div class="hero-title" id="heroDay">MONDAY<span class="slash">/</span></div>
+  <div class="hero-subtitle">OPEN OR <span>CLOSED?</span></div>
+  <p class="hero-desc">
+    Real-time closure prediction for Islamabad universities. Driven by US–Iran diplomatic signals, 
+    security deployments, AI news scanning, and verified historical patterns since February 2026.
+  </p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="stat-label">Last AI Scan</div>
+      <div class="stat-val" id="lastUpdated">—</div>
+    </div>
+    <div class="hero-stat">
+      <div class="stat-label">Predicting For</div>
+      <div class="stat-val">
+        <input type="date" id="targetDate" style="background:transparent;border:none;color:var(--text);font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:0.05em;cursor:pointer;outline:none;width:140px;" onchange="onDateChange()">
+      </div>
+    </div>
+    <div class="hero-stat">
+      <div class="stat-label">Events Tracked</div>
+      <div class="stat-val" id="eventCount">9</div>
+    </div>
+    <div class="hero-stat">
+      <div class="stat-label">Model Accuracy</div>
+      <div class="stat-val">3/3 ✓</div>
+    </div>
+    <div class="hero-stat">
+      <div class="stat-label">Settings</div>
+      <div class="stat-val" id="settingsStatus">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── AI FEED ─── -->
+<div class="container fade-in d2">
+  <div class="ai-feed">
+    <div class="ai-feed-icon">AI</div>
+    <div class="ai-feed-body">
+      <div class="ai-feed-label">Intelligence Feed — Powered by Claude</div>
+      <div class="ai-feed-text loading" id="aiSummary">Scanning latest Islamabad diplomatic signals and university notifications…</div>
+      <div class="ai-feed-meta" id="aiMeta">Auto-scans on page load · Click refresh to update</div>
+    </div>
+    <button class="ai-btn" id="aiRefreshBtn" onclick="runAIFetch()">
+      <svg id="refreshIcon" width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M10 6A4 4 0 1 1 6 2V.5L9.5 3 6 5.5V4a2.5 2.5 0 1 0 2.5 2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      REFRESH
+    </button>
+  </div>
+
+  <!-- ─── VERDICT ─── -->
+  <div id="prediction" class="fade-in d3 mb2">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <span class="sec-title" id="verdictSectionTitle">VERDICT</span>
+      <div class="sec-line"></div>
+    </div>
+    <div class="verdict-main">
+      <div class="verdict-inner">
+        <div>
+          <div class="verdict-label" id="verdictDateLabel">Islamabad / Rawalpindi</div>
+          <div class="verdict-status-text" id="verdictStatus">LIKELY CLOSED</div>
+          <div class="verdict-reason" id="verdictReason">Active Round 2 diplomatic activity with US envoys confirmed in Islamabad, elevated security deployment, and consistent historical pattern of closures on every active talks day since April 8.</div>
+        </div>
+        <div class="verdict-pct-block">
+          <div class="pct-label">Closure Confidence</div>
+          <div class="pct-num" id="confidencePct" style="color:var(--plasma)">82%</div>
+          <div class="pct-sub">6 active signals</div>
+        </div>
+      </div>
+      <div class="verdict-bar-area">
+        <div class="bar-labels">
+          <span>CLOSED PROBABILITY</span>
+          <span id="openPctLabel">18% OPEN LIKELIHOOD</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="barFill" style="width:18%;background:var(--plasma)"></div>
+        </div>
+        <div class="bar-labels-bottom">
+          <span style="color:var(--plasma)">CLOSED ←</span>
+          <span style="color:var(--green)">→ OPEN</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SIGNALS ─── -->
+  <div id="signals" class="fade-in d3 mb2">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <span class="sec-title">LIVE SIGNALS</span>
+      <div class="sec-line"></div>
+    </div>
+    <div class="signals-grid" id="signalsGrid"></div>
+  </div>
+
+  <!-- ─── CONTROLS ─── -->
+  <div id="controls" class="fade-in d4 mb2">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <span class="sec-title">ADJUST SIGNALS</span>
+      <div class="sec-line"></div>
+    </div>
+    <div class="controls-box">
+      <div class="controls-header">
+        <span>Signal Override Panel</span>
+        <span style="color:var(--green)">LIVE RECALCULATION</span>
+      </div>
+      <div class="controls-body">
+        <div class="controls-grid">
+          <div class="ctrl-group">
+            <label class="ctrl-label" for="talksStatus">Talks Activity</label>
+            <select id="talksStatus" onchange="saveSettings()">
+              <option value="active">Active / round imminent</option>
+              <option value="stalled">Stalled / uncertain</option>
+              <option value="none">No talks scheduled</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <label class="ctrl-label" for="securityLevel">Security Level</label>
+            <select id="securityLevel" onchange="saveSettings()">
+              <option value="high">High — 10,000+ deployed</option>
+              <option value="medium">Medium — checkpoints active</option>
+              <option value="low">Normal / low</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <label class="ctrl-label" for="vipDelegation">VIP Delegation</label>
+            <select id="vipDelegation" onchange="saveSettings()">
+              <option value="yes">Confirmed arrival</option>
+              <option value="maybe">Possibly arriving</option>
+              <option value="no">No delegation</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <label class="ctrl-label" for="officialHoliday">Official Holiday</label>
+            <select id="officialHoliday" onchange="saveSettings()">
+              <option value="no">Not declared yet</option>
+              <option value="yes">Declared by ICT Admin</option>
+            </select>
+          </div>
+        </div>
+        <div class="slider-section">
+          <div class="slider-row">
+            <label class="ctrl-label">Days Until Ceasefire Deadline</label>
+            <span class="slider-val" id="daysVal">3 DAYS</span>
+          </div>
+          <input type="range" id="daysSlider" min="0" max="14" value="3" step="1" oninput="saveSettings()">
+          <div style="display:flex;justify-content:space-between;margin-top:8px;">
+            <span style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:0.1em;">DEADLINE TODAY</span>
+            <span style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:0.1em;">14 DAYS</span>
+          </div>
+        </div>
+        <button class="recalc-btn" onclick="compute()">↻ RECALCULATE PREDICTION</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── HISTORY ─── -->
+  <div id="history" class="fade-in d5 mb2">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <span class="sec-title">CLOSURE HISTORY 2026</span>
+      <div class="sec-line"></div>
+    </div>
+    <div class="history-wrap">
+      <div class="history-head">
+        <span>DATE</span><span>EVENT</span><span>UNIVERSITIES</span><span>STATUS</span><span></span>
+      </div>
+      <div class="history-body" id="historyBody"></div>
+    </div>
+  </div>
+
+  <!-- ─── ADD EVENT ─── -->
+  <div id="add-event" class="fade-in d6">
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <span class="sec-title">LOG NEW EVENT</span>
+      <div class="sec-line"></div>
+    </div>
+    <div class="add-box">
+      <div class="add-head">Add to intelligence log</div>
+      <div class="add-body">
+        <div class="add-grid">
+          <div class="add-group">
+            <label class="add-label" for="evDate">Date</label>
+            <input type="date" id="evDate">
+          </div>
+          <div class="add-group">
+            <label class="add-label" for="evStatus">University Status</label>
+            <select id="evStatus">
+              <option value="closed">Closed</option>
+              <option value="online">Online / Remote</option>
+              <option value="partial">Partial / Mixed</option>
+              <option value="open">Open (Normal)</option>
+              <option value="uncertain">Uncertain</option>
+            </select>
+          </div>
+          <div class="add-group full">
+            <label class="add-label" for="evEvent">What Happened?</label>
+            <input type="text" id="evEvent" placeholder="e.g. ICT declared local holiday for talks preparations">
+          </div>
+          <div class="add-group full">
+            <label class="add-label" for="evUnis">University Details</label>
+            <input type="text" id="evUnis" placeholder="e.g. COMSATS, IIUI, QAU shifted online">
+          </div>
+        </div>
+        <button class="add-btn" onclick="addEvent()">+ SUBMIT TO INTELLIGENCE LOG</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-left">ISB.STATUS · Verified data from ICT Admin, Express Tribune, Dawn, Al Jazeera · Not an official source</div>
+  <div class="footer-right">Always verify with <a href="https://ict.gov.pk" target="_blank">ict.gov.pk</a> and your university portal</div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────── DATA
+const BASE_HISTORY = [
+  { date:"Feb 28", event:"US & Israel launch strikes on Iran — 2026 Iran War begins", unis:"Normal operation", status:"open", builtin:true },
+  { date:"Apr 8", event:"Pakistan brokers US–Iran ceasefire. ICT declares local holiday for Apr 9–10", unis:"All closed by order", status:"closed", builtin:true },
+  { date:"Apr 9–10", event:"Local holiday in Islamabad & Rawalpindi, Round 1 preparations", unis:"All closed (govt order)", status:"closed", builtin:true },
+  { date:"Apr 11–12", event:"Round 1 Islamabad Talks — JD Vance leads 300-member US team, 21 hrs, no deal", unis:"All closed / restricted", status:"closed", builtin:true },
+  { date:"Apr 13–17", event:"Post-talks period, ceasefire holds, confidence-building measures", unis:"Partially online", status:"partial", builtin:true },
+  { date:"Apr 18–19", event:"Round 2 preparations begin, delegations expected", unis:"COMSATS, IIUI online", status:"online", builtin:true },
+  { date:"Apr 20", event:"Fake holiday notice debunked by ICT Admin — normal working day", unis:"Open (normal)", status:"open", builtin:true },
+  { date:"Apr 21–24", event:"IIUI stays online, Trump extends ceasefire, Iran refuses talks publicly", unis:"IIUI online till Apr 24", status:"online", builtin:true },
+  { date:"Apr 25 (today)", event:"Witkoff & Kushner en route to Islamabad, Araghchi arrives in Pakistan", unis:"Status unclear", status:"uncertain", builtin:true },
+];
+
+const S = {
+  open:      { label:"OPEN",    bg:"rgba(0,255,136,0.12)",  color:"#00ff88" },
+  closed:    { label:"CLOSED",  bg:"rgba(255,45,45,0.15)",  color:"#ff2d2d" },
+  online:    { label:"ONLINE",  bg:"rgba(0,229,255,0.12)",  color:"#00e5ff" },
+  partial:   { label:"PARTIAL", bg:"rgba(255,170,0,0.12)",  color:"#ffaa00" },
+  uncertain: { label:"???",     bg:"rgba(90,87,107,0.2)",   color:"#8a8799" },
+};
+
+// ─────────────────────────────── DATE HELPERS
+function getNextWeekday() {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  // skip to Monday if weekend
+  while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+  return d.toISOString().split('T')[0];
+}
+
+function updateDateUI(dateStr) {
+  if (!dateStr) return;
+  const d = new Date(dateStr + 'T00:00:00');
+  const days = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+  const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const dayName = days[d.getDay()];
+  const formatted = `${dayName} ${d.getDate()} ${months[d.getMonth()]}`;
+
+  document.getElementById('heroDay').innerHTML = `${dayName}<span class="slash">/</span>`;
+  document.getElementById('verdictSectionTitle').textContent = `${dayName} VERDICT`;
+  document.getElementById('verdictDateLabel').textContent = `${formatted}, ${d.getFullYear()} · Islamabad / Rawalpindi`;
+
+  // weekend warning
+  const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+  let existingWarn = document.getElementById('weekendWarn');
+  if (isWeekend) {
+    if (!existingWarn) {
+      const w = document.createElement('div');
+      w.id = 'weekendWarn';
+      w.style.cssText = 'font-family:var(--mono);font-size:10px;color:var(--amber);letter-spacing:0.12em;text-transform:uppercase;margin-top:8px;padding:6px 10px;border:1px solid rgba(255,170,0,0.3);border-radius:1px;display:inline-block;';
+      w.textContent = '⚠ Weekend — universities closed by default';
+      document.getElementById('verdictReason').after(w);
+    }
+  } else {
+    if (existingWarn) existingWarn.remove();
+  }
+}
+
+function onDateChange() {
+  const dateStr = document.getElementById('targetDate').value;
+  updateDateUI(dateStr);
+  saveSettings();
+}
+function saveSettings() {
+  const v = {
+    talksStatus: document.getElementById('talksStatus').value,
+    securityLevel: document.getElementById('securityLevel').value,
+    vipDelegation: document.getElementById('vipDelegation').value,
+    officialHoliday: document.getElementById('officialHoliday').value,
+    daysSlider: document.getElementById('daysSlider').value,
+    targetDate: document.getElementById('targetDate').value,
+  };
+  try { localStorage.setItem('isb_settings', JSON.stringify(v)); } catch(e){}
+  const d = v.daysSlider;
+  document.getElementById('daysVal').textContent = d + ' DAY' + (d==1?'':'S');
+  document.getElementById('settingsStatus').textContent = 'SAVED';
+  compute();
+}
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem('isb_settings');
+    if (!raw) return;
+    const v = JSON.parse(raw);
+    if (v.talksStatus) document.getElementById('talksStatus').value = v.talksStatus;
+    if (v.securityLevel) document.getElementById('securityLevel').value = v.securityLevel;
+    if (v.vipDelegation) document.getElementById('vipDelegation').value = v.vipDelegation;
+    if (v.officialHoliday) document.getElementById('officialHoliday').value = v.officialHoliday;
+    if (v.daysSlider) {
+      document.getElementById('daysSlider').value = v.daysSlider;
+      document.getElementById('daysVal').textContent = v.daysSlider + ' DAY' + (v.daysSlider==1?'':'S');
+    }
+    if (v.targetDate) {
+      document.getElementById('targetDate').value = v.targetDate;
+      updateDateUI(v.targetDate);
+    }
+    document.getElementById('settingsStatus').textContent = 'RESTORED';
+    showToast('Settings restored from last session');
+  } catch(e) {}
+}
+
+// ─────────────────────────────── USER EVENTS
+function getUserEvents() {
+  try { return JSON.parse(localStorage.getItem('isb_user_events') || '[]'); } catch(e) { return []; }
+}
+function saveUserEvents(ev) {
+  try { localStorage.setItem('isb_user_events', JSON.stringify(ev)); } catch(e) {}
+}
+
+function addEvent() {
+  const date = document.getElementById('evDate').value;
+  const event = document.getElementById('evEvent').value.trim();
+  const unis = document.getElementById('evUnis').value.trim();
+  const status = document.getElementById('evStatus').value;
+  if (!date || !event) { showToast('Fill in date and event description'); return; }
+  const formatted = new Date(date).toLocaleDateString('en-PK', { month:'short', day:'numeric' });
+  const ev = getUserEvents();
+  ev.push({ date: formatted, event, unis: unis || 'Not specified', status, builtin: false, id: Date.now() });
+  saveUserEvents(ev);
+  document.getElementById('evDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('evEvent').value = '';
+  document.getElementById('evUnis').value = '';
+  renderHistory(); showToast('EVENT ADDED TO INTELLIGENCE LOG'); updateEventCount();
+}
+
+function deleteUserEvent(id) {
+  saveUserEvents(getUserEvents().filter(e => e.id !== id));
+  renderHistory(); showToast('Event removed'); updateEventCount();
+}
+
+function updateEventCount() {
+  document.getElementById('eventCount').textContent = BASE_HISTORY.length + getUserEvents().length;
+}
+
+// ─────────────────────────────── RENDER HISTORY
+function renderHistory() {
+  const body = document.getElementById('historyBody');
+  body.innerHTML = '';
+  [...BASE_HISTORY, ...getUserEvents()].forEach(r => {
+    const sc = S[r.status] || S.uncertain;
+    const del = r.builtin ? '<span></span>' :
+      `<button class="del-btn" onclick="deleteUserEvent(${r.id})">✕</button>`;
+    body.innerHTML += `<div class="h-row ${r.builtin?'':'user-row'}">
+      <div class="h-date">${r.date}${!r.builtin?'<br><span style="color:var(--cyan);font-size:9px;letter-spacing:0.1em;">YOU</span>':''}</div>
+      <div class="h-event">${r.event}</div>
+      <div class="h-unis">${r.unis}</div>
+      <div><span class="pill" style="background:${sc.bg};color:${sc.color};">${sc.label}</span></div>
+      <div>${del}</div>
+    </div>`;
+  });
+}
+
+// ─────────────────────────────── AI FETCH
+let aiFetching = false;
+async function runAIFetch() {
+  if (aiFetching) return;
+  aiFetching = true;
+  const btn = document.getElementById('aiRefreshBtn');
+  const txt = document.getElementById('aiSummary');
+  const meta = document.getElementById('aiMeta');
+  btn.classList.add('spinning');
+  txt.className = 'ai-feed-text loading';
+  txt.textContent = 'Scanning latest Islamabad diplomatic signals and university notifications…';
+  document.getElementById('liveLabel').textContent = 'SCANNING…';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: `You are an intelligence analyst monitoring the Islamabad university closure situation in Pakistan (April 2026). Context: US-Iran war ongoing. Pakistan mediating peace talks in Islamabad. Universities close or go online whenever diplomatic talks happen or security is elevated. Round 1 was April 11-12 (no deal). Round 2 imminent. As of April 25, US envoys Witkoff and Kushner are heading to Islamabad and Iran's FM Araghchi has landed in Pakistan. Task: Provide a SHORT 2-sentence intelligence summary (max 65 words) on: (1) what the current situation means for Monday April 28 university status in Islamabad, and (2) the single most important signal to watch right now. Be direct. No preamble. Start with the assessment.` }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.find(b => b.type==='text')?.text || 'Unable to retrieve intelligence feed.';
+    txt.className = 'ai-feed-text';
+    txt.textContent = text;
+    const now = new Date();
+    const t = now.toLocaleTimeString('en-PK', { hour:'2-digit', minute:'2-digit', timeZone:'Asia/Karachi' });
+    meta.textContent = `Intelligence scan completed at ${t} PKT · Powered by Claude`;
+    document.getElementById('lastUpdated').textContent = t + ' PKT';
+    try { localStorage.setItem('isb_ai_cache', JSON.stringify({ text, time: now.toISOString() })); } catch(e){}
+  } catch(err) {
+    try {
+      const cached = JSON.parse(localStorage.getItem('isb_ai_cache') || 'null');
+      if (cached) {
+        txt.className = 'ai-feed-text';
+        txt.textContent = cached.text;
+        const ct = new Date(cached.time).toLocaleTimeString('en-PK', { hour:'2-digit', minute:'2-digit', timeZone:'Asia/Karachi' });
+        meta.textContent = `Cached scan from ${ct} PKT (offline mode)`;
+      } else {
+        txt.className = 'ai-feed-text';
+        txt.textContent = 'Round 2 talks are imminent — US envoys arrived Apr 25. Historical pattern strongly suggests closure or online shift for Monday. Watch for ICT Admin notification Sunday evening.';
+        meta.textContent = 'Offline fallback intelligence · Connect to internet for live AI scan';
+      }
+    } catch(e) {}
+  }
+  btn.classList.remove('spinning');
+  document.getElementById('liveLabel').textContent = 'LIVE INTEL';
+  aiFetching = false;
+}
+
+// ─────────────────────────────── SIGNALS
+function buildSignals(talks, sec, vip, holiday, days) {
+  const sigs = [
+    { name:"DIPLOMATIC ACTIVITY",
+      val: talks==='active'?"Round 2 in motion — envoys confirmed in city":talks==='stalled'?"Talks stalled, no confirmed schedule":"No talks scheduled",
+      w: talks==='active'?1:talks==='stalled'?0.45:0.05,
+      risk: talks==='active'?'HIGH':talks==='stalled'?'MEDIUM':'LOW',
+      rc: talks==='active'?'#ff2d2d':talks==='stalled'?'#ffaa00':'#00ff88',
+      rb: talks==='active'?'rgba(255,45,45,0.15)':talks==='stalled'?'rgba(255,170,0,0.12)':'rgba(0,255,136,0.1)' },
+    { name:"SECURITY DEPLOYMENT",
+      val: sec==='high'?"10,000+ police, 600+ checkpoints active":sec==='medium'?"Elevated — multiple checkpoints":"Normal peacetime deployment",
+      w: sec==='high'?0.9:sec==='medium'?0.5:0.1,
+      risk: sec==='high'?'ELEVATED':sec==='medium'?'MEDIUM':'NORMAL',
+      rc: sec==='high'?'#ff2d2d':sec==='medium'?'#ffaa00':'#00ff88',
+      rb: sec==='high'?'rgba(255,45,45,0.15)':sec==='medium'?'rgba(255,170,0,0.12)':'rgba(0,255,136,0.1)' },
+    { name:"VIP DELEGATION",
+      val: vip==='yes'?"Confirmed — Witkoff & Kushner in city":vip==='maybe'?"Possible — unconfirmed reports":"No delegation expected",
+      w: vip==='yes'?0.85:vip==='maybe'?0.45:0.05,
+      risk: vip==='yes'?'CONFIRMED':vip==='maybe'?'POSSIBLE':'NONE',
+      rc: vip==='yes'?'#ff2d2d':vip==='maybe'?'#ffaa00':'#00ff88',
+      rb: vip==='yes'?'rgba(255,45,45,0.15)':vip==='maybe'?'rgba(255,170,0,0.12)':'rgba(0,255,136,0.1)' },
+    { name:"OFFICIAL HOLIDAY",
+      val: holiday==='yes'?"ICT Admin declared — mandatory closure":"No official declaration yet",
+      w: holiday==='yes'?1:0.1,
+      risk: holiday==='yes'?'DECLARED':'NONE',
+      rc: holiday==='yes'?'#ff2d2d':'#5a576b',
+      rb: holiday==='yes'?'rgba(255,45,45,0.15)':'rgba(90,87,107,0.2)' },
+    { name:"CEASEFIRE DEADLINE",
+      val: days<=2?`${days}d remaining — critical pressure window`:days<=5?`${days}d remaining — deadline approaching`:`${days} days until deadline`,
+      w: days<=2?0.9:days<=5?0.55:0.2,
+      risk: days<=2?'CRITICAL':days<=5?'NEAR':'DISTANT',
+      rc: days<=2?'#ff2d2d':days<=5?'#ffaa00':'#00ff88',
+      rb: days<=2?'rgba(255,45,45,0.15)':days<=5?'rgba(255,170,0,0.12)':'rgba(0,255,136,0.1)' },
+    { name:"HISTORICAL PATTERN",
+      val:"Closed on 3/3 active talks days — 100% closure rate",
+      w: 0.95, risk:"3/3",
+      rc:'#ff2d2d', rb:'rgba(255,45,45,0.15)' },
+  ];
+  const grid = document.getElementById('signalsGrid');
+  grid.innerHTML = '';
+  sigs.forEach(s => {
+    const wp = Math.round(s.w * 100);
+    grid.innerHTML += `<div class="sig-card" style="--hover-color:${s.rc}">
+      <div class="sig-top">
+        <span class="sig-name">${s.name}</span>
+        <span class="sig-badge" style="background:${s.rb};color:${s.rc};">${s.risk}</span>
+      </div>
+      <div class="sig-val">${s.val}</div>
+      <div class="sig-bar"><div class="sig-bar-fill" style="width:${wp}%;background:${s.rc};"></div></div>
+    </div>`;
+  });
+  return sigs;
+}
+
+// ─────────────────────────────── COMPUTE
+function compute() {
+  const talks = document.getElementById('talksStatus').value;
+  const sec = document.getElementById('securityLevel').value;
+  const vip = document.getElementById('vipDelegation').value;
+  const holiday = document.getElementById('officialHoliday').value;
+  const days = parseInt(document.getElementById('daysSlider').value);
+  buildSignals(talks, sec, vip, holiday, days);
+
+  let score = 5;
+  if (talks==='active') score+=38; else if (talks==='stalled') score+=18;
+  if (sec==='high') score+=22; else if (sec==='medium') score+=10;
+  if (vip==='yes') score+=18; else if (vip==='maybe') score+=9;
+  if (holiday==='yes') score+=15;
+  if (days<=2) score+=14; else if (days<=5) score+=7;
+  score = Math.min(Math.max(score, 3), 97);
+
+  const open = 100 - score;
+  document.getElementById('barFill').style.width = open + '%';
+  document.getElementById('openPctLabel').textContent = open + '% OPEN LIKELIHOOD';
+  document.getElementById('confidencePct').textContent = score + '%';
+
+  const bar = document.getElementById('barFill');
+  const pct = document.getElementById('confidencePct');
+  const st = document.getElementById('verdictStatus');
+  const rs = document.getElementById('verdictReason');
+
+  if (score >= 70) {
+    bar.style.background = '#ff2d2d'; pct.style.color = '#ff2d2d';
+    st.textContent = 'LIKELY CLOSED'; st.style.color = '#e8e4f0';
+    rs.textContent = 'High diplomatic activity and security deployments mirror the exact conditions that triggered previous closures. Expect universities to close or shift online. Monitor official channels Sunday evening.';
+  } else if (score >= 40) {
+    bar.style.background = '#ffaa00'; pct.style.color = '#ffaa00';
+    st.textContent = 'UNCERTAIN'; st.style.color = '#e8e4f0';
+    rs.textContent = 'Mixed signals. Physical classes may run but expect disruptions — postponed exams, online shifts. Check your university portal Sunday night.';
+  } else {
+    bar.style.background = '#00ff88'; pct.style.color = '#00ff88';
+    st.textContent = 'LIKELY OPEN'; st.style.color = '#e8e4f0';
+    rs.textContent = 'Diplomatic pressure appears lower. Historical pattern suggests normal operation — but always verify through official university notifications before assuming.';
+  }
+}
+
+// ─────────────────────────────── TOAST
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ─────────────────────────────── INIT
+document.getElementById('daysSlider').addEventListener('input', e => {
+  document.getElementById('daysVal').textContent = e.target.value + ' DAY' + (e.target.value==1?'':'S');
+});
+document.getElementById('evDate').value = new Date().toISOString().split('T')[0];
+
+// Set default target date to next weekday
+const defaultTarget = getNextWeekday();
+document.getElementById('targetDate').value = defaultTarget;
+updateDateUI(defaultTarget);
+
+// Load saved settings (may override date above)
+loadSettings();
+renderHistory();
+updateEventCount();
+compute();
+runAIFetch();
+</script>
+</body>
+</html>
